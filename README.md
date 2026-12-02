@@ -42,6 +42,11 @@ npm run preview
 If you later move the frontend to Cloudflare Pages, configure the same
 `VITE_API_BASE_URL` build variable and an SPA fallback to `/index.html`.
 
-The `/bets` page lists open and closed numeric-range predictions. Signed-in
-users can submit one final range per bet; admins close entries and settle the
-result from the backend Django admin.
+The home page (`/`) links to Giveaways and Football trivia, shows active
+campaigns, and lists closed campaigns in a public history paginated ten at a
+time. `/giveaways` and `/bets` provide the full category views, with the bottom
+navigation linking between Home, Giveaways, and My Bet. Signed-in users can
+see their ball-point balance in the header and spend one point per football
+trivia entry. Every third correct settled answer returns one point, up to a
+maximum balance of five. Admins close entries and settle results from the
+backend Django admin.

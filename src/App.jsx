@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Gift,
+  House,
   LogOut,
   PartyPopper,
   Sparkles,
@@ -308,6 +309,7 @@ function BetCard({
   const hasEntry = bet.selected_option_id !== null;
   const isOpen = bet.status === "open";
   const isSettled = bet.status === "settled";
+  const noBallPoints = Boolean(user && user.ball_points <= 0);
   const entryResult = isSettled && hasEntry
     ? bet.is_winner ? "won" : "lost"
     : null;
@@ -340,7 +342,10 @@ function BetCard({
         {isSettled && <span>{bet.winner_count} {bet.winner_count === 1 ? "winner" : "winners"}</span>}
       </div>
 
-      <fieldset className="bet-options" disabled={!isOpen || hasEntry}>
+      <fieldset
+        className="bet-options"
+        disabled={!isOpen || hasEntry || noBallPoints}
+      >
         <legend>{hasEntry ? "Your selection" : "Choose a range"}</legend>
         {bet.options.map((option) => (
           <label className="bet-option" key={option.id}>
@@ -377,15 +382,26 @@ function BetCard({
         </div>
       )}
       {isOpen && !hasEntry && (
-        <button
-          className="button button-primary participate-button"
-          disabled={selectedOptionId === "" || joining}
-          onClick={() => onParticipate(bet.id, Number(selectedOptionId))}
-          type="button"
-        >
-          {joining ? "Submitting..." : user ? "Confirm selection" : "Sign in to enter"}
-          {!joining && <ArrowRight size={18} />}
-        </button>
+        <>
+          {noBallPoints && (
+            <p className="ball-points-empty">No ball points available.</p>
+          )}
+          <button
+            className="button button-primary participate-button"
+            disabled={selectedOptionId === "" || joining || noBallPoints}
+            onClick={() => onParticipate(bet.id, Number(selectedOptionId))}
+            type="button"
+          >
+            {noBallPoints
+              ? "No ball points remaining"
+              : joining
+                ? "Submitting..."
+                : user
+                  ? "Confirm selection"
+                  : "Sign in to enter"}
+            {!joining && !noBallPoints && <ArrowRight size={18} />}
+          </button>
+        </>
       )}
     </article>
   );
@@ -513,12 +529,12 @@ function BetsPage({
   const bets = activeSection === "open" ? openBets : closedBets;
 
   return (
-    <section aria-label="Football bets" className="content-section bets-section">
+    <section aria-label="Football trivia" className="content-section bets-section">
       {pageError && <p className="page-error" role="alert">{pageError}</p>}
       <div className="bets-heading">
-        <span className="eyebrow">MATCH PREDICTIONS</span>
-        <h1>Football bets</h1>
-        <p>Choose the range you think the final result will fall into.</p>
+        <span className="eyebrow">FOOTBALL TRIVIA</span>
+        <h1>Football trivia</h1>
+        <p>Predict the range for football stats like cards, corners, and goals.</p>
       </div>
       <div aria-label="Bet status" className="bet-tabs" role="group">
         <button
@@ -553,12 +569,214 @@ function BetsPage({
       ) : (
         <div className="empty-state">
           <span className="empty-icon"><Trophy size={24} /></span>
-          <h3>{activeSection === "open" ? "No open bets right now" : "No closed bets yet"}</h3>
+          <h3>{activeSection === "open" ? "No open trivia right now" : "No closed trivia yet"}</h3>
           <p>
             {activeSection === "open"
-              ? "Check back when the next prediction is available."
-              : "Completed and entry-closed bets will appear here."}
+              ? "Check back when the next question is available."
+              : "Completed and entry-closed questions will appear here."}
           </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function CampaignPreview({ campaign, isLive = false }) {
+  const isBet = campaign.type === "bet";
+  const isOpen = campaign.status === "open";
+  const title = campaign.title ?? (isBet ? campaign.question : campaign.name);
+  const amount = campaign.amount ?? (isBet ? campaign.prize_pool : campaign.amount);
+  const href = isBet ? "/bets" : "/giveaways";
+  const label = isBet ? "Football trivia" : "Giveaway";
+  const status = isOpen
+    ? "Open"
+    : campaign.status === "entries_closed"
+      ? "Entries closed"
+      : "Finished";
+
+  return (
+    <article className={`campaign-preview${isLive ? " campaign-preview-live" : ""}`}>
+      <div className="campaign-preview-topline">
+        <span className="campaign-type">
+          {isBet ? <Trophy aria-hidden="true" size={16} /> : <Gift aria-hidden="true" size={16} />}
+          {label}
+        </span>
+        <span className={`campaign-preview-status ${isOpen ? "campaign-status-open" : ""}`}>
+          {status}
+        </span>
+      </div>
+      <h2>{title}</h2>
+      <div className="campaign-preview-details">
+        <span>{formatCurrency(amount)} {isBet ? "prize pool" : "giveaway amount"}</span>
+        {(campaign.outcome || campaign.correct_option_label) && (
+          <span>Result: {campaign.outcome || campaign.correct_option_label}</span>
+        )}
+      </div>
+      <a className="campaign-preview-link" href={href}>
+        View {isBet ? "bet" : "giveaway"} <ArrowRight aria-hidden="true" size={16} />
+      </a>
+    </article>
+  );
+}
+
+function HomePage({
+  openGiveaways,
+  openBets,
+  pageError,
+  history,
+  historyPage,
+  onHistoryPageChange,
+  historyError,
+}) {
+  const liveCampaigns = [
+    ...openGiveaways.map((campaign) => ({
+      ...campaign,
+      type: "giveaway",
+      title: campaign.name,
+      amount: campaign.amount,
+    })),
+    ...openBets.map((campaign) => ({
+      ...campaign,
+      type: "bet",
+      title: campaign.question,
+      amount: campaign.prize_pool,
+    })),
+  ];
+
+  return (
+    <section aria-label="Campaigns" className="content-section home-section">
+      {pageError && <p className="page-error" role="alert">{pageError}</p>}
+      {historyError && <p className="page-error" role="alert">{historyError}</p>}
+      <div aria-label="Campaign categories" className="home-category-grid">
+        <a className="home-category-tile giveaway-category-tile" href="/giveaways">
+          <span className="home-category-title">Giveaway</span>
+          <span aria-hidden="true" className="home-category-illustration">
+            <Gift size={38} strokeWidth={2.2} />
+          </span>
+        </a>
+        <a className="home-category-tile trivia-category-tile" href="/bets">
+          <span className="home-category-title">Football trivia</span>
+          <span aria-hidden="true" className="home-category-illustration home-category-ball">⚽</span>
+        </a>
+      </div>
+
+      <section aria-labelledby="live-campaigns-heading" className="home-campaign-section">
+        <div className="home-section-heading">
+          <h1 id="live-campaigns-heading">Live campaigns</h1>
+          <span>{liveCampaigns.length}</span>
+        </div>
+        {liveCampaigns.length ? (
+          <div className="campaign-feed">
+            {liveCampaigns.map((campaign) => (
+              <CampaignPreview
+                campaign={campaign}
+                isLive
+                key={`${campaign.type}-${campaign.id}`}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="campaign-empty-note">There are no live campaigns right now.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="campaign-history-heading" className="home-campaign-section">
+        <div className="home-section-heading">
+          <h2 id="campaign-history-heading">History</h2>
+          <span>{history.count}</span>
+        </div>
+        {history.results.length ? (
+          <>
+            <div className="campaign-feed">
+              {history.results.map((campaign) => (
+                <CampaignPreview
+                  campaign={campaign}
+                  key={`${campaign.type}-${campaign.id}`}
+                />
+              ))}
+            </div>
+            <div aria-label="History pagination" className="history-pagination">
+              <button
+                disabled={!history.previous}
+                onClick={() => onHistoryPageChange(historyPage - 1)}
+                type="button"
+              >
+                Previous
+              </button>
+              <span>
+                Page {historyPage} of {Math.max(1, Math.ceil(history.count / 10))}
+              </span>
+              <button
+                disabled={!history.next}
+                onClick={() => onHistoryPageChange(historyPage + 1)}
+                type="button"
+              >
+                Next
+              </button>
+            </div>
+          </>
+        ) : !historyError ? (
+          <p className="campaign-empty-note">Finished campaigns will appear here.</p>
+        ) : null}
+      </section>
+    </section>
+  );
+}
+
+function GiveawaysPage({
+  openGiveaways,
+  recentGiveaways,
+  joiningId,
+  onParticipate,
+  user,
+  pageError,
+}) {
+  const [activeSection, setActiveSection] = useState("open");
+  const giveaways = activeSection === "open" ? openGiveaways : recentGiveaways;
+
+  return (
+    <section aria-label="Giveaways" className="content-section bets-section">
+      {pageError && <p className="page-error" role="alert">{pageError}</p>}
+      <div className="bets-heading">
+        <span className="eyebrow">COMMUNITY CAMPAIGNS</span>
+        <h1>Giveaways</h1>
+        <p>Browse active giveaways and recent results.</p>
+      </div>
+      <div aria-label="Giveaway status" className="bet-tabs" role="group">
+        <button
+          aria-pressed={activeSection === "open"}
+          className={activeSection === "open" ? "active-bet-tab" : ""}
+          onClick={() => setActiveSection("open")}
+          type="button"
+        >
+          Open ({openGiveaways.length})
+        </button>
+        <button
+          aria-pressed={activeSection === "closed"}
+          className={activeSection === "closed" ? "active-bet-tab" : ""}
+          onClick={() => setActiveSection("closed")}
+          type="button"
+        >
+          Recent results ({recentGiveaways.length})
+        </button>
+      </div>
+      {giveaways.length ? (
+        <div className="giveaway-list">
+          {giveaways.map((item) => (
+            <GiveawayCard
+              giveaway={item}
+              joining={joiningId === item.id}
+              key={item.id}
+              onParticipate={() => onParticipate(item.id)}
+              user={user}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="empty-state">
+          <span className="empty-icon"><Gift size={24} /></span>
+          <h3>{activeSection === "open" ? "No open giveaways" : "No recent results"}</h3>
+          <p>Check back soon for more community campaigns.</p>
         </div>
       )}
     </section>
@@ -575,8 +793,17 @@ function App() {
   const [giveaway, setGiveaway] = useState(null);
   const [giveaways, setGiveaways] = useState([]);
   const [closedGiveaways, setClosedGiveaways] = useState([]);
+  const [recentGiveaways, setRecentGiveaways] = useState([]);
   const [openBets, setOpenBets] = useState([]);
   const [closedBets, setClosedBets] = useState([]);
+  const [history, setHistory] = useState({
+    count: 0,
+    next: null,
+    previous: null,
+    results: [],
+  });
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyError, setHistoryError] = useState("");
   const [authMode, setAuthMode] = useState(null);
   const [authError, setAuthError] = useState("");
   const [pageError, setPageError] = useState("");
@@ -585,11 +812,15 @@ function App() {
   const [joiningBetId, setJoiningBetId] = useState(null);
   const [joinAfterAuth, setJoinAfterAuth] = useState(null);
   const [dismissedResultIds, setDismissedResultIds] = useState(getDismissedResultIds);
-  const isBetsPage = window.location.pathname === "/bets";
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const isHomePage = currentPath === "/";
+  const isBetsPage = currentPath === "/bets";
+  const isGiveawaysPage = currentPath === "/giveaways";
 
   function updateGiveaways(data) {
     setGiveaway(data.giveaway);
     setGiveaways(data.giveaways ?? (data.giveaway ? [data.giveaway] : []));
+    setRecentGiveaways(data.recent_closed_giveaways ?? []);
     if (data.closed_giveaways?.length) {
       setClosedGiveaways((current) => {
         const knownIds = new Set(current.map((item) => item.id));
@@ -609,6 +840,11 @@ function App() {
   function updateBets(data) {
     setOpenBets(data.open_bets);
     setClosedBets(data.closed_bets);
+    if (data.ball_points !== null && data.ball_points !== undefined) {
+      setUser((current) => current
+        ? { ...current, ball_points: data.ball_points }
+        : current);
+    }
   }
 
   async function refreshBets(activeToken = token) {
@@ -622,6 +858,41 @@ function App() {
       ids: getDismissedBetResultIds(user?.phone),
     });
   }, [user?.phone]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadHistory() {
+      try {
+        const data = await apiRequest(`/campaign-history/?page=${historyPage}`, { token });
+        if (active) {
+          const lastPage = Math.max(1, Math.ceil(data.count / 10));
+          if (historyPage > lastPage) {
+            setHistoryPage(1);
+            return;
+          }
+          setHistory(data);
+          setHistoryError("");
+        }
+      } catch (error) {
+        if (active) {
+          if (error.status === 404 && historyPage > 1) {
+            setHistoryPage(1);
+          } else {
+            setHistoryError("Campaign history is temporarily unavailable.");
+          }
+        }
+      }
+    }
+
+    loadHistory();
+    const pollId = window.setInterval(loadHistory, 30000);
+
+    return () => {
+      active = false;
+      window.clearInterval(pollId);
+    };
+  }, [historyPage, token]);
 
   useEffect(() => {
     let active = true;
@@ -689,7 +960,7 @@ function App() {
       });
       localStorage.setItem(TOKEN_KEY, data.token);
       setToken(data.token);
-      setUser({ phone: data.phone });
+      setUser({ phone: data.phone, ball_points: data.ball_points });
       setAuthMode(null);
 
       if (joinAfterAuth !== null) {
@@ -766,6 +1037,12 @@ function App() {
     participateInBet(betId, optionId);
   }
 
+  function handleHistoryPageChange(page) {
+    if (page > 0 && page <= Math.ceil(history.count / 10)) {
+      setHistoryPage(page);
+    }
+  }
+
   function dismissResult(giveawayId) {
     const updated = dismissedResultIds.includes(giveawayId)
       ? dismissedResultIds
@@ -828,6 +1105,14 @@ function App() {
         {user ? (
           <div className="header-account">
             <span className="account-phone">{user.phone}</span>
+            <span
+              aria-label={`${user.ball_points} ball points`}
+              className="ball-points"
+              title={`${user.ball_points} ball points`}
+            >
+              <span aria-hidden="true">⚽</span>
+              <strong>{user.ball_points}</strong>
+            </span>
             <button className="header-action" onClick={handleLogout} type="button">
               <LogOut size={16} /><span>Log out</span>
             </button>
@@ -845,7 +1130,17 @@ function App() {
       </header>
 
       <main>
-        {isBetsPage ? (
+        {isHomePage ? (
+          <HomePage
+            history={history}
+            historyError={historyError}
+            historyPage={historyPage}
+            onHistoryPageChange={handleHistoryPageChange}
+            openBets={openBets}
+            openGiveaways={giveaways}
+            pageError={pageError}
+          />
+        ) : isBetsPage ? (
           <BetsPage
             closedBets={closedBets}
             joiningBetId={joiningBetId}
@@ -854,38 +1149,38 @@ function App() {
             pageError={pageError}
             user={user}
           />
+        ) : isGiveawaysPage ? (
+          <GiveawaysPage
+            joiningId={joiningGiveawayId}
+            onParticipate={handleParticipate}
+            openGiveaways={giveaways}
+            pageError={pageError}
+            recentGiveaways={recentGiveaways}
+            user={user}
+          />
         ) : (
-          <section aria-label="Open giveaway" className="content-section">
-            {pageError && <p className="page-error" role="alert">{pageError}</p>}
-            {giveaways.length > 0 ? (
-              <div className="giveaway-list">
-                {giveaways.map((item) => (
-                  <GiveawayCard
-                    giveaway={item}
-                    joining={joiningGiveawayId === item.id}
-                    key={item.id}
-                    onParticipate={() => handleParticipate(item.id)}
-                    user={user}
-                  />
-                ))}
-              </div>
-            ) : pageError ? null : (
-              <div className="empty-state">
-                <span className="empty-icon"><Gift size={24} /></span>
-                <h3>The next giveaway is getting ready</h3>
-                <p>The open giveaway will appear here.</p>
-              </div>
-            )}
-          </section>
+          <HomePage
+            history={history}
+            historyError={historyError}
+            historyPage={historyPage}
+            onHistoryPageChange={handleHistoryPageChange}
+            openBets={openBets}
+            openGiveaways={giveaways}
+            pageError={pageError}
+          />
         )}
 
         <p className="footer-note">Made for the community</p>
       </main>
 
       <nav aria-label="Main navigation" className="bottom-navigation">
-        <a aria-current={!isBetsPage ? "page" : undefined} href="/">
+        <a aria-current={isHomePage ? "page" : undefined} href="/">
+          <House aria-hidden="true" size={21} />
+          <span>Home</span>
+        </a>
+        <a aria-current={isGiveawaysPage ? "page" : undefined} href="/giveaways">
           <Gift aria-hidden="true" size={21} />
-          <span>Giveaway</span>
+          <span>Giveaways</span>
         </a>
         <a aria-current={isBetsPage ? "page" : undefined} href="/bets">
           <Banknote aria-hidden="true" size={21} />

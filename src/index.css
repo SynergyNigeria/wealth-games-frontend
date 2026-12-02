@@ -89,7 +89,7 @@ input:focus-visible {
   bottom: 0;
   left: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   min-height: 68px;
   padding: 7px max(16px, env(safe-area-inset-right))
     calc(7px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -169,6 +169,28 @@ input:focus-visible {
   white-space: nowrap;
 }
 
+.ball-points {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid #dceaf2;
+  border-radius: 20px;
+  color: #155b83;
+  background: #f3fbff;
+  font-size: 13px;
+}
+
+.ball-points > span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.ball-points strong {
+  font-weight: 800;
+}
+
 .button {
   display: inline-flex;
   min-height: 48px;
@@ -219,6 +241,236 @@ input:focus-visible {
   width: min(100%, 520px);
   margin: 0 auto;
   padding-top: clamp(42px, 10vh, 100px);
+}
+
+.home-section {
+  width: min(100%, 820px);
+  padding-top: clamp(24px, 5vh, 48px);
+}
+
+.home-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.home-category-tile {
+  position: relative;
+  display: flex;
+  min-height: 154px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 19px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 19px;
+  font-family: "Manrope", sans-serif;
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.home-category-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgb(17 42 64 / 10%);
+}
+
+.giveaway-category-tile {
+  border-color: #facc15;
+  color: #253044;
+  background: #facc15;
+}
+
+.trivia-category-tile {
+  border-color: #123b6d;
+  color: #fff;
+  background: #123b6d;
+}
+
+.home-category-title {
+  font-size: clamp(19px, 2.5vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.home-category-illustration {
+  position: absolute;
+  right: 13px;
+  bottom: 12px;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  color: currentColor;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 34%);
+}
+
+.home-category-ball {
+  font-size: 39px;
+  line-height: 1;
+}
+
+.home-campaign-section {
+  margin-top: 30px;
+}
+
+.home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.home-section-heading h1,
+.home-section-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.home-section-heading > span {
+  display: grid;
+  min-width: 27px;
+  height: 27px;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 20px;
+  color: #64748b;
+  background: #e8eef3;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.campaign-empty-note {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed #d5e7f2;
+  border-radius: 13px;
+  color: var(--muted);
+  background: rgb(255 255 255 / 65%);
+  font-size: 13px;
+  text-align: center;
+}
+
+.campaign-feed {
+  display: grid;
+  gap: 12px;
+}
+
+.campaign-preview {
+  padding: 18px;
+  border: 1px solid #e6ebf0;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 8px 25px rgb(17 42 64 / 4%);
+}
+
+.campaign-preview-live {
+  border-color: #c9ead7;
+  background: #effaf3;
+}
+
+.history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.history-pagination button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #dce5ec;
+  border-radius: 10px;
+  color: var(--blue-dark);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.history-pagination button:disabled {
+  color: #a4afbb;
+  cursor: default;
+}
+
+.history-pagination > span {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.campaign-preview-topline,
+.campaign-preview-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.campaign-type,
+.campaign-preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #718096;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.campaign-type {
+  color: var(--blue-dark);
+}
+
+.campaign-preview-status {
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: #f1f4f7;
+}
+
+.campaign-status-open {
+  color: #16834f;
+  background: #eaf8f1;
+}
+
+.campaign-preview h2 {
+  margin: 12px 0 9px;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.campaign-preview-details {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  color: #718096;
+  font-size: 11px;
+}
+
+.campaign-preview-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.campaign-preview-link:hover {
+  color: #075e96;
 }
 
 .giveaway-list {
@@ -362,6 +614,14 @@ input:focus-visible {
   margin: 13px 0 0;
   color: #64748b;
   font-size: 12px;
+  text-align: center;
+}
+
+.ball-points-empty {
+  margin: 13px 0 0;
+  color: #a14a36;
+  font-size: 12px;
+  font-weight: 700;
   text-align: center;
 }
 
@@ -1141,6 +1401,40 @@ input:focus-visible {
 
   .content-section {
     padding-top: 36px;
+  }
+
+  .home-section {
+    padding-top: 18px;
+  }
+
+  .home-category-grid {
+    gap: 10px;
+  }
+
+  .home-category-tile {
+    min-height: 142px;
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .home-category-title {
+    font-size: 18px;
+  }
+
+  .home-category-illustration {
+    right: 11px;
+    bottom: 10px;
+    width: 54px;
+    height: 54px;
+  }
+
+  .home-category-ball {
+    font-size: 36px;
+  }
+
+  .home-section-heading h1,
+  .home-section-heading h2 {
+    font-size: 18px;
   }
 
   .giveaway-card {
